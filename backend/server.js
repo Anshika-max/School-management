@@ -4,6 +4,9 @@ import multer from "multer";
 import mysql from "mysql2";
 import path from "path";
 import { fileURLToPath } from "url";
+import dotenv from "dotenv";  // ✅ Add this line
+
+dotenv.config(); // ✅ Load .env variables
 
 const app = express();
 app.use(cors());
@@ -24,29 +27,26 @@ const db = mysql.createConnection({
   database: process.env.DB_NAME || "schoolDB"
 });
 
-
 db.connect(err => {
   if (err) throw err;
   console.log("✅ Connected to MySQL Database");
 });
 
-
-// ✅ 🔽 WRITE THIS PART RIGHT HERE (after db.connect and before POST route)
+// ✅ Multer configuration
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, "schoolImages"),  // Folder to store images
-  filename: (req, file, cb) => cb(null, Date.now() + "-" + file.originalname), // Unique filename
+  destination: (req, file, cb) => cb(null, "schoolImages"),
+  filename: (req, file, cb) => cb(null, Date.now() + "-" + file.originalname),
 });
 
-const upload = multer({ storage }); // Multer middleware setup
+const upload = multer({ storage });
 
-
-// ✅ POST route to add school (handles image upload)
+// ✅ POST route to add school
 app.post("/api/addSchool", upload.single("image"), (req, res) => {
   const { name, address, city, state, contact, email_id } = req.body;
   const image = req.file ? req.file.filename : null;
 
   const sql = "INSERT INTO schools (name, address, city, state, contact, image, email_id) VALUES (?, ?, ?, ?, ?, ?, ?)";
-  db.query(sql, [name, address, city, state, contact, image, email_id], (err, result) => {
+  db.query(sql, [name, address, city, state, contact, image, email_id], (err) => {
     if (err) {
       console.error(err);
       return res.status(500).json({ message: "Database error" });
@@ -55,8 +55,7 @@ app.post("/api/addSchool", upload.single("image"), (req, res) => {
   });
 });
 
-
-// ✅ GET route to show all schools
+// ✅ GET route to fetch all schools
 app.get("/api/schools", (req, res) => {
   const sql = "SELECT * FROM schools";
   db.query(sql, (err, results) => {
@@ -68,6 +67,6 @@ app.get("/api/schools", (req, res) => {
   });
 });
 
-
 // ✅ Start the server
-app.listen(3001, () => console.log("🚀 Backend running on http://localhost:3001"));
+const PORT = process.env.PORT || 3001;
+app.listen(PORT, () => console.log(`🚀 Backend running on http://localhost:${PORT}`));
