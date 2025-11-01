@@ -18,11 +18,12 @@ app.use("/schoolImages", express.static(path.join(__dirname, "schoolImages")));
 
 // ✅ MySQL connection
 const db = mysql.createConnection({
-  host: "localhost",
-  user: "root",
-  password: "12345678", // change to your MySQL password
-  database: "schoolDB"
+  host: process.env.DB_HOST || "localhost",
+  user: process.env.DB_USER || "root",
+  password: process.env.DB_PASSWORD || "12345678",
+  database: process.env.DB_NAME || "schoolDB"
 });
+
 
 db.connect(err => {
   if (err) throw err;
